@@ -1,31 +1,33 @@
 name: ci
 
-# Only changes to the app, its packaging or this file start a (costly) macOS runner.
+# Runs on egon's own Mac (a self-hosted runner labelled keybeacon-mac), and only for his pushes or
+# a manual start: never for pull requests, whose code would run on that Mac. Only changes to the
+# app, its packaging or this file start it.
 on:
   push:
-    paths: &app-paths
+    paths:
       - 'app/macos/**'
       - 'packaging/**'
       - '.github/workflows/ci.yml'
-  pull_request:
-    paths: *app-paths
   workflow_dispatch:
 
 jobs:
-  build-test:
-    runs-on: macos-26
+  build:
+    runs-on: [self-hosted, macOS, ARM64, keybeacon-mac]
     steps:
       - uses: actions/checkout@v4
 
-      - name: swift build & test (app/macos)
+      # The runner has the Command Line Tools, not Xcode, so XCTest (swift test) isn't available.
+      - name: swift build (app/macos)
         run: |
           cd app/macos
           swift build
-          swift test
 
-      # Ad-hoc signed: open it with right-click → Open the first time.
+      # Ad-hoc signed: open it with right-click → Open the first time. The workspace persists
+      # between runs, so dist/ starts empty.
       - name: Package BleWidget.app as .dmg and .zip
         run: |
+          rm -rf dist
           version="$(git rev-parse --short HEAD)"
           ./packaging/make-app.sh "$version"
           test -d dist/BleWidget.app

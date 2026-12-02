@@ -84,7 +84,9 @@ Symbol glyphs are in `ProspectorSymbol` and `MaterialIcon`. The script also rege
   `app/macos/.swift-format`); `swift format lint` must be clean. Python: `ruff format`, `ruff check`.
 - Block comments stay within about four lines; license headers and wire-format explanations are
   exempt. Say what the code does and why, without spec-tracking IDs.
-- XCTest needs Xcode. Without it, `swift build` still works and CI (`.github/workflows/ci.yml`)
-  runs `swift test`. Keep logic in `BleWidgetCore` so it stays testable.
+- XCTest needs Xcode, which neither egon's Mac nor CI has: CI (`.github/workflows/ci.yml`) runs
+  on his Mac as a self-hosted runner (label `keybeacon-mac`), builds and packages but skips
+  `swift test`. Check `BleWidgetCore` logic by compiling its sources with a small `swiftc`
+  script of assertions. Keep logic in `BleWidgetCore` so it stays testable.
 - Build the app with `packaging/make-app.sh [version]`; it ad-hoc signs, so first launch needs
   right-click → Open.
