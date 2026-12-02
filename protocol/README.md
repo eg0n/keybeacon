@@ -530,6 +530,8 @@ When the keyboard's central is a dongle and **both halves are peripherals**:
   half's (peripheral 1). Bit 0 is no longer implied by the central.
 - Battery `[0]` / `[1]` are the left and right halves' levels; the dongle's own supply is not
   reported. `255` until a half has reported a level.
+- `charging_flags` bit 0 / bit 1 and `has_left_charging` / `has_right_charging` are the left and
+  right halves', likewise; a producer sets a half's capability bit once that half reports charging.
 - `is_split` and `has_split_link` stay 1, so the payload shapes are those of a split keyboard.
 
 ### 16.5 KBP over USB HID
@@ -1086,6 +1088,7 @@ API 名随 ZMK 版本可能有变；实施阶段（`zmk-keybeacon` 外部模块�
 
 - `split_link_flags` bit 0 为**左半的链路**（peripheral 0），bit 1 为右半（peripheral 1）；bit 0 不再由 central 隐含。
 - Battery `[0]` / `[1]` 为左右两半的电量；不上报接收器自身的供电。某半上报电量之前为 `255`。
+- `charging_flags` bit 0 / bit 1 与 `has_left_charging` / `has_right_charging` 同样分属左右两半；某半上报充电状态后，生产者才置该半的能力位。
 - `is_split` 与 `has_split_link` 保持为 1，载荷形状与分体键盘一致。
 
 ### §16.5 经 USB HID 传输 KBP
