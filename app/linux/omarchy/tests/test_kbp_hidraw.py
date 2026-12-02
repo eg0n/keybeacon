@@ -61,6 +61,14 @@ class DecoderTest(unittest.TestCase):
         self.assertEqual(got["output"], "unknown")
         self.assertIsNone(kbp.parse_connectivity(bytes(6)))
 
+    def test_charging_per_half(self):
+        # Only the right half has reported: its bit counts, the left's doesn't.
+        got = kbp.parse_connectivity(bytes([0x49, 0, 0, 0, 0x03, 0, 0x03, 0]))
+        self.assertEqual(got["charging"], {"left": False, "right": True})
+        got = kbp.parse_connectivity(bytes([0x69, 0, 0, 0, 0x03, 0, 0x01, 0]))
+        self.assertEqual(got["charging"], {"left": True, "right": False})
+        self.assertNotIn("charging", kbp.parse_connectivity(bytes([0x09, 0, 0, 0, 3, 0, 3, 0])))
+
     def test_battery(self):
         self.assertEqual(kbp.parse_battery(bytes([80, 255]), True), {"left": 80, "right": None})
         self.assertEqual(kbp.parse_battery(bytes([150]), False), {"overall": None})

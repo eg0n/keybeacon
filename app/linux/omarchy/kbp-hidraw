@@ -73,10 +73,11 @@ def parse_connectivity(p):
         out["profile"] = {"index": min(p[2] & 0x7F, p[3]), "open": bool(p[2] & 0x80), "slots": p[3]}
     if caps & 0x08:
         out["halves"] = {"left": bool(p[4] & 0x01), "right": bool(p[4] & 0x02)}
-    if caps & 0x20:
+    # Each half's bit counts only while its capability bit says it reports one.
+    if caps & 0x60:
         out["charging"] = {
-            "left": bool(p[6] & 0x01),
-            "right": bool(p[6] & 0x02) if caps & 0x40 else False,
+            "left": bool(caps & 0x20 and p[6] & 0x01),
+            "right": bool(caps & 0x40 and p[6] & 0x02),
         }
     if len(p) >= 8:
         out["openProfiles"] = p[7]
