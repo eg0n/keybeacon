@@ -88,5 +88,6 @@ Symbol glyphs are in `ProspectorSymbol` and `MaterialIcon`. The script also rege
   on his Mac as a self-hosted runner (label `keybeacon-mac`), builds and packages but skips
   `swift test`. Check `BleWidgetCore` logic by compiling its sources with a small `swiftc`
   script of assertions. Keep logic in `BleWidgetCore` so it stays testable.
-- Build the app with `packaging/make-app.sh [version]`; it ad-hoc signs, so first launch needs
-  right-click → Open.
+- Build the app with `packaging/make-app.sh [version]`; it ad-hoc signs. A local build opens
+  directly; a downloaded one (CI artifact) is quarantined: System Settings → Privacy & Security →
+  Open Anyway, or `xattr -dr com.apple.quarantine BleWidget.app` (right-click → Open no longer works).

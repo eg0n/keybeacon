@@ -55,8 +55,12 @@ Grab the latest build from the [**Releases**](https://github.com/ykiewang/keybea
 > this repository's CI. The steps below still apply.
 
 1. Download `BleWidget-<version>.dmg`, open it, and drag **BleWidget.app** to `/Applications`.
-2. **First launch:** the build is ad-hoc signed (not notarized), so right-click the app →
-   **Open** → confirm once. *(One-time; a future notarized release removes this step.)*
+2. **First launch:** the build is ad-hoc signed, not notarized, so macOS says it "could not verify
+   BleWidget is free of malware". Right-click → **Open** no longer gets past that on current macOS.
+   Either open it once, then go to **System Settings → Privacy & Security**, click **Open Anyway**
+   beside the BleWidget note, and confirm; or clear the download's quarantine flag in Terminal:
+   `xattr -dr com.apple.quarantine /Applications/BleWidget.app`. *(Once per copy. An app you build
+   yourself with `make-app.sh` isn't quarantined and opens directly.)*
 3. Grant **Bluetooth** permission when asked. The app lives in the **menu bar** — connect a
    compatible keyboard and its live layer/modifier status appears.
 

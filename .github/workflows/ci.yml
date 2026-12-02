@@ -23,8 +23,8 @@ jobs:
           cd app/macos
           swift build
 
-      # Ad-hoc signed: open it with right-click → Open the first time. The workspace persists
-      # between runs, so dist/ starts empty.
+      # Ad-hoc signed, so a downloaded copy is quarantined: Privacy & Security → Open Anyway, or
+      # xattr -dr com.apple.quarantine. The workspace persists between runs, so dist/ starts empty.
       - name: Package BleWidget.app as .dmg and .zip
         run: |
           rm -rf dist

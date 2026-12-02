@@ -243,7 +243,7 @@ jobs:
               echo
               echo "Because this build is unsigned, macOS quarantines the download. **Drag BleWidget.app out of the \`.dmg\` and eject the disk image first** — you can't clear the quarantine flag while the app sits on the read-only image. Then:"
               echo
-              echo "- **\"BleWidget can't be opened because it is from an unidentified developer\"** → right-click the app → **Open** → confirm once."
+              echo "- **\"Apple could not verify BleWidget is free of malware\"** → open **System Settings → Privacy & Security**, click **Open Anyway** beside the BleWidget note, and confirm. (Right-click → **Open** no longer gets past this on current macOS.)"
               echo "- **\"BleWidget is damaged and can't be opened. You should eject the disk image.\"** (common on Apple Silicon) → clear the flag once in Terminal: \`xattr -cr /Applications/BleWidget.app\`"
               echo
             fi
