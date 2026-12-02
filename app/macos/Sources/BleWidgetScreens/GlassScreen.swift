@@ -285,17 +285,21 @@ private final class GlassFace: NSView {
     }
 
     /// A ring per half like the Batteries widget: green, orange at 20 % and below, red at 10 %;
-    /// an empty grey ring while the half is offline.
+    /// an empty grey ring while the half is offline. A charging half is green with a bolt badge.
     private func drawBatteries(in rect: NSRect) {
-        drawTile(rect, caption: "Battery", symbol: "battery.75percent")
-        for (i, (half, side)) in [(state.left, "L"), (state.right, "R")].enumerated() {
+        let halves = [(state.left, "L"), (state.right, "R")]
+        let anyCharging = state.connected && halves.contains { $0.0.online == true && $0.0.charging == true }
+        drawTile(rect, caption: "Battery", symbol: anyCharging ? "battery.100percent.bolt" : "battery.75percent")
+        for (i, (half, side)) in halves.enumerated() {
             let centre = NSPoint(x: rect.minX + 27 + CGFloat(i) * 44, y: rect.minY + 49)
             let online = state.connected && half.online == true
+            let charging = online && half.charging == true
             ScreenDrawing.arc(
                 center: centre, radius: 15, from: 0, sweep: 360, width: 4, NSColor.labelColor.withAlphaComponent(0.1))
             var caption = online ? "—" : "Off"
             if online, let level = half.battery {
-                let color: NSColor = level <= 10 ? .systemRed : level <= 20 ? .systemOrange : .systemGreen
+                let color: NSColor =
+                    charging ? .systemGreen : level <= 10 ? .systemRed : level <= 20 ? .systemOrange : .systemGreen
                 ScreenDrawing.arc(
                     center: centre, radius: 15, from: 270, sweep: 360 * CGFloat(min(level, 100)) / 100, width: 4,
                     color)
@@ -303,6 +307,11 @@ private final class GlassFace: NSView {
             }
             let letter = text(side, Self.rounded(12, .bold), online ? .labelColor : .tertiaryLabelColor)
             ScreenDrawing.draw(letter, centredIn: NSRect(x: centre.x - 15, y: centre.y - 15, width: 30, height: 30))
+            if charging {
+                let badge = NSRect(x: centre.x + 6, y: centre.y - 21, width: 13, height: 13)
+                ScreenDrawing.fill(badge, radius: 6.5, .systemGreen)
+                ScreenDrawing.symbol("bolt.fill", size: 8, weight: .bold, .white, centredIn: badge)
+            }
             let label = text(caption, Self.small, online ? .secondaryLabelColor : .tertiaryLabelColor)
             ScreenDrawing.draw(label, centredIn: NSRect(x: centre.x - 22, y: rect.maxY - 20, width: 44, height: 14))
         }

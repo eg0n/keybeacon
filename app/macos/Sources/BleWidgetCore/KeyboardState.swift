@@ -11,10 +11,13 @@ public struct KeyboardState: Equatable {
         public var online: Bool?
         /// Battery percent, 0–100; `nil` when unknown.
         public var battery: UInt8?
+        /// Whether the half is charging; `nil` when it doesn't report charging.
+        public var charging: Bool?
 
-        public init(online: Bool? = nil, battery: UInt8? = nil) {
+        public init(online: Bool? = nil, battery: UInt8? = nil, charging: Bool? = nil) {
             self.online = online
             self.battery = battery
+            self.charging = charging
         }
     }
 
@@ -37,6 +40,8 @@ public struct KeyboardState: Equatable {
     public var right = Half()
     /// A unibody keyboard's battery percent.
     public var battery: UInt8?
+    /// Whether a unibody keyboard is charging; `nil` when it doesn't report charging.
+    public var charging: Bool?
 
     public var output: ConnectivityStatus.OutputEndpoint?
     /// Whether the active BLE profile's host is connected.
@@ -89,6 +94,14 @@ public struct KeyboardStateStore {
         if capability.isSplit, capability.hasSplitLink {
             state.left.online = connectivity.splitFlags.leftOnline
             state.right.online = connectivity.splitFlags.rightOnline
+        }
+        // Each half's flag counts only while its capability bit says it reports charging.
+        let flags = connectivity.chargingFlags
+        if capability.isSplit {
+            state.left.charging = capability.hasLeftCharging ? flags.leftCharging : nil
+            state.right.charging = capability.hasRightCharging ? flags.rightCharging : nil
+        } else {
+            state.charging = capability.hasLeftCharging ? flags.leftCharging : nil
         }
         if capability.hasHostConnection {
             state.hostConnected = connectivity.link.connected

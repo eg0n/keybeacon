@@ -147,19 +147,24 @@ public final class ClassicScreen: NSView, KeyboardScreen {
                 continue
             }
             let level = Int(half.battery ?? 0)
-            let low = half.battery != nil && level < 20
-            ScreenDrawing.fill(bar, radius: 1, NSColor(hex: low ? 0x6E4E07 : 0x202020))
+            // Green while charging, which outranks low.
+            let charging = half.charging == true
+            let low = !charging && half.battery != nil && level < 20
+            ScreenDrawing.fill(bar, radius: 1, NSColor(hex: charging ? 0x123D22 : low ? 0x6E4E07 : 0x202020))
             if level > 0 {
                 var filled = bar
                 filled.size.width = (each * CGFloat(min(level, 100)) / 100).rounded()
                 let gradient =
-                    low
-                    ? NSGradient(starting: NSColor(hex: 0xD3900F), ending: NSColor(hex: 0xE8AC11))
-                    : NSGradient(starting: NSColor(hex: 0x909090), ending: NSColor(hex: 0xF0F0F0))
+                    charging
+                    ? NSGradient(starting: NSColor(hex: 0x2E9E58), ending: NSColor(hex: 0x5EDC8A))
+                    : low
+                        ? NSGradient(starting: NSColor(hex: 0xD3900F), ending: NSColor(hex: 0xE8AC11))
+                        : NSGradient(starting: NSColor(hex: 0x909090), ending: NSColor(hex: 0xF0F0F0))
                 gradient?.draw(in: NSBezierPath(roundedRect: filled, xRadius: 1, yRadius: 1), angle: 0)
             }
             let text = half.battery.map { "\($0)" } ?? "-"
-            LVGLFont.gridnikMedium20.draw(text, centredIn: box, low ? NSColor(hex: 0xFFB802) : .white)
+            let textColor = charging ? NSColor(hex: 0x6EF09A) : low ? NSColor(hex: 0xFFB802) : .white
+            LVGLFont.gridnikMedium20.draw(text, centredIn: box, textColor)
         }
     }
 

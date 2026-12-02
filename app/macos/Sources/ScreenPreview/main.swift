@@ -52,6 +52,14 @@ let samples: [(String, KeyboardState)] = [
             $0.activeProfile = 2
         }
     ),
+    (
+        "charging",
+        sample {
+            // Charging outranks a low level: the left half charges at 15 %.
+            $0.left = .init(online: true, battery: 15, charging: true)
+            $0.right = .init(online: true, battery: 77, charging: false)
+        }
+    ),
     ("disconnected", KeyboardState()),
 ]
 

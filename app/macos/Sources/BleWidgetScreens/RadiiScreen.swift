@@ -145,7 +145,8 @@ public final class RadiiScreen: NSView, KeyboardScreen {
     }
 
     /// battery_circles.c, two peripherals: a 108×62 panel at (172, 178) with 30-wide rings 6 thick,
-    /// 19 in and 10 apart, filling clockwise from the top; empty while a half is offline.
+    /// 19 in and 10 apart, filling clockwise from the top; empty while a half is offline. A charging
+    /// half's ring takes the theme's accent, as an active modifier does.
     private func drawBatteries() {
         ScreenDrawing.fill(NSRect(x: 172, y: 178, width: 108, height: 62), radius: 24, Theme.batteryPanel)
         for (i, half) in [state.left, state.right].enumerated() {
@@ -154,7 +155,8 @@ public final class RadiiScreen: NSView, KeyboardScreen {
             let level = state.connected && half.online == true ? Int(half.battery ?? 0) : 0
             if level > 0 {
                 let sweep = 360 * CGFloat(min(level, 100)) / 100
-                ScreenDrawing.arc(center: centre, radius: 12, from: 270, sweep: sweep, width: 6, Theme.arcIndicator)
+                let color = half.charging == true ? Theme.modActive : Theme.arcIndicator
+                ScreenDrawing.arc(center: centre, radius: 12, from: 270, sweep: sweep, width: 6, color)
             }
         }
     }

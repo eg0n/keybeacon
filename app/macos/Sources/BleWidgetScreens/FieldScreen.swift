@@ -92,7 +92,12 @@ public final class FieldScreen: NSView, KeyboardScreen {
         let layerFont = LVGLFont.fracRegular36
         let batteryFont = LVGLFont.fracRegular30
         layerFont.draw(layer, at: NSPoint(x: 9, y: 14), .white)
-        batteryFont.draw(battery, at: NSPoint(x: 9, y: 220 - batteryFont.lineHeight), .white, letterSpace: -1)
+        // A charging half's number is green; the firmware recolours it within the one label.
+        var x: CGFloat = 9
+        for (part, color) in batteryParts {
+            batteryFont.draw(part, at: NSPoint(x: x, y: 220 - batteryFont.lineHeight), color, letterSpace: -1)
+            x += batteryFont.width(part, letterSpace: -1) - 1
+        }
 
         // Cells under the labels, the modifiers (column 7, rows 2-5) and the profile stay empty.
         var excluded = Set<Int>()
@@ -113,9 +118,19 @@ public final class FieldScreen: NSView, KeyboardScreen {
 
     /// "74/77", with "-" for a half that is offline.
     private var batteryText: String {
-        [state.left, state.right].map { half in
-            state.connected && half.online == true ? "\(half.battery ?? 0)" : "-"
-        }.joined(separator: "/")
+        batteryParts.map(\.0).joined()
+    }
+
+    /// batteryText in pieces, each with its colour: a charging half's number is green.
+    private var batteryParts: [(String, NSColor)] {
+        var parts: [(String, NSColor)] = []
+        for (i, half) in [state.left, state.right].enumerated() {
+            if i > 0 { parts.append(("/", .white)) }
+            let online = state.connected && half.online == true
+            let charging = online && half.charging == true
+            parts.append((online ? "\(half.battery ?? 0)" : "-", charging ? NSColor(hex: 0x6EF09A) : .white))
+        }
+        return parts
     }
 
     /// Columns a label from x = 6 (grid coordinates) covers, as width_to_columns does.

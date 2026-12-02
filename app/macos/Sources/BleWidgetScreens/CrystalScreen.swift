@@ -167,13 +167,16 @@ public final class CrystalScreen: NSView, KeyboardScreen {
     }
 
     /// battery.c: a row per half at (20, 160), a battery in eight steps coloured by level (magenta,
-    /// yellow, green), then the percent; a dim question mark while unknown or offline.
+    /// yellow, green), then the percent; a dim question mark while unknown or offline. A charging half
+    /// shows the bolt, as the dongle's own battery does on USB.
     private func drawBatteries() {
         for (row, half) in [state.left, state.right].enumerated() {
             let y = 160 + CGFloat(row) * 30
             let level = state.connected && half.online == true ? Int(half.battery ?? 0) : 0
             let (icon, color): (String, NSColor)
+            let charging = state.connected && half.online == true && half.charging == true
             switch level {
+            case _ where charging: (icon, color) = (MaterialIcon.batteryAndroidFrameBolt, .white)
             case 0: (icon, color) = (MaterialIcon.batteryAndroidFrameQuestion, Colors.dim)
             case ..<13: (icon, color) = (MaterialIcon.batteryAndroid0, Colors.magenta)
             case ..<25: (icon, color) = (MaterialIcon.batteryAndroidFrame1, Colors.magenta)

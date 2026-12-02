@@ -61,6 +61,26 @@ final class KeyboardStateTests: XCTestCase {
         XCTAssertEqual(store.state.openProfiles, [1])
     }
 
+    func testConnectivity_ChargingPerHalf() {
+        var store = KeyboardStateStore()
+        // A dongle whose left half charges: both charging capability bits, flags bit 0.
+        store.apply(connectivity([0x7F, 0x01, 0x01, 0x04, 0x03, 0x01, 0x01, 0x0C]))
+        XCTAssertEqual(store.state.left.charging, true)
+        XCTAssertEqual(store.state.right.charging, false)
+        XCTAssertNil(store.state.charging)
+        // Without the capability bits, charging is unknown rather than false.
+        store.apply(connectivity([0x1F, 0x01, 0x01, 0x04, 0x03, 0x01, 0x00, 0x0C]))
+        XCTAssertNil(store.state.left.charging)
+        XCTAssertNil(store.state.right.charging)
+    }
+
+    func testConnectivity_UnibodyCharging() {
+        var store = KeyboardStateStore()
+        store.apply(connectivity([0x26, 0x01, 0x01, 0x04, 0x00, 0x02, 0x01, 0x00]))
+        XCTAssertEqual(store.state.charging, true)
+        XCTAssertNil(store.state.left.charging)
+    }
+
     func testBattery_SplitAndUnavailable() {
         var store = KeyboardStateStore()
         store.apply(BatteryStatus.parse(from: Data([74, 255]), isSplit: true)!)

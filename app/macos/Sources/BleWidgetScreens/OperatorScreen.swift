@@ -107,6 +107,8 @@ public final class OperatorScreen: NSView, KeyboardScreen {
         static let batteryRing = NSColor(hex: 0x2A4036)
         static let batteryLowFill = NSColor(hex: 0xC08040)
         static let batteryLowRing = NSColor(hex: 0x584028)
+        static let batteryChargingFill = NSColor(hex: 0x4F7FA8)
+        static let batteryChargingRing = NSColor(hex: 0x253C50)
         static let batteryOffFill = NSColor(hex: 0x383C42)
         static let batteryOffRing = NSColor(hex: 0x282C30)
         static let usbActive = NSColor(hex: 0xB9B9A7)
@@ -212,13 +214,21 @@ public final class OperatorScreen: NSView, KeyboardScreen {
 
     /// battery_circles.c, two peripherals: 58×58 rings 66 apart at (11, 172), open over the top-left
     /// quadrant where the level sits in a 25×25 box. 6 wide when the half is online, 2 when not.
+    /// Blue while charging, which outranks low.
     private func drawBatteries() {
         for (i, half) in [state.left, state.right].enumerated() {
             let online = state.connected && half.online == true
             let level = Int(half.battery ?? 0)
-            let low = online && half.battery != nil && level < 20
-            let ring = low ? Palette.batteryLowRing : (online ? Palette.batteryRing : Palette.batteryOffRing)
-            let fill = low ? Palette.batteryLowFill : (online ? Palette.batteryFill : Palette.batteryOffFill)
+            let charging = online && half.charging == true
+            let low = !charging && online && half.battery != nil && level < 20
+            let ring =
+                charging
+                ? Palette.batteryChargingRing
+                : low ? Palette.batteryLowRing : (online ? Palette.batteryRing : Palette.batteryOffRing)
+            let fill =
+                charging
+                ? Palette.batteryChargingFill
+                : low ? Palette.batteryLowFill : (online ? Palette.batteryFill : Palette.batteryOffFill)
             let width: CGFloat = online ? 6 : 2
             let origin = NSPoint(x: 11 + CGFloat(i) * 66, y: 172)
             let center = NSPoint(x: origin.x + 29, y: origin.y + 29)
